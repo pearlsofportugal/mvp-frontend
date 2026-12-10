@@ -66,6 +66,7 @@
                       [style.width.%]="getJobProgressPercentage(job)">
                     </div>
                   </div>
+                  <app-run-changes [progress]="job.progress" [compact]="true" />
                 </div>
               } @else {
                 <span class="prog-sep">—</span>

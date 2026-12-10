@@ -1,0 +1,52 @@
+@if (changes(); as c) {
+  @if (compact()) {
+    <span class="line">
+      <span class="added" [class.zero]="c.added === 0">{{ c.added ? '+' : '' }}{{ c.added }} {{ c.added === 1 ? 'novo' : 'novos' }}</span>
+      <span [class.zero]="c.changed === 0">{{ c.changed }} {{ c.changed === 1 ? 'alterado' : 'alterados' }}</span>
+      <span class="removed" [class.zero]="c.removed === 0">{{ c.removed ? '−' : '' }}{{ c.removed }} {{ c.removed === 1 ? 'removido' : 'removidos' }}</span>
+    </span>
+    @if (c.blocked) {
+      <span class="held" title="Um limite de segurança impediu a remoção automática. Vê o registo da recolha.">
+        <span aria-hidden="true">⚠</span> remoção retida
+      </span>
+    }
+  } @else {
+    <h3 class="title">O que mudou</h3>
+    <dl class="tiles">
+      <div class="tile" data-test="added">
+        <dt>Novos</dt>
+        <dd [class.added]="c.added > 0">{{ c.added }}</dd>
+      </div>
+      <div class="tile" data-test="changed">
+        <dt>Alterados</dt>
+        <dd>{{ c.changed }}</dd>
+      </div>
+      <div class="tile" data-test="removed">
+        <dt>Removidos</dt>
+        <dd [class.removed]="c.removed > 0">{{ c.removed }}</dd>
+      </div>
+      <div class="tile" data-test="unchanged">
+        <dt>Sem alterações</dt>
+        <dd>{{ c.unchanged }}</dd>
+      </div>
+      @if (c.back > 0) {
+        <div class="tile" data-test="back">
+          <dt>Voltaram</dt>
+          <dd>{{ c.back }}</dd>
+        </div>
+      }
+      @if (c.sold > 0) {
+        <div class="tile" data-test="sold">
+          <dt>Vendidos ignorados</dt>
+          <dd>{{ c.sold }}</dd>
+        </div>
+      }
+    </dl>
+    @if (c.blocked) {
+      <p class="held-alert" role="status">
+        <span aria-hidden="true">⚠</span>
+        Um limite de segurança impediu a remoção automática dos anúncios que desapareceram. O motivo está no registo.
+      </p>
+    }
+  }
+}

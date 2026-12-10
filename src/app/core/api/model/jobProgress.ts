@@ -30,4 +30,26 @@ export interface JobProgress {
    * @minimum 0
    */
   errors?: number;
+  /**
+   * Listing pages that could not be fetched or had no data.
+   * @minimum 0
+   */
+  warnings?: number;
+  /**
+   * Listings seen for the first time.
+   * @minimum 0
+   */
+  new_listings?: number;
+  /** Stored listings whose content changed. */
+  changed_listings?: number | null;
+  /** Stored listings found exactly as they were. */
+  unchanged_listings?: number | null;
+  /** Removed listings that came back. */
+  reactivated_listings?: number | null;
+  /** Listings retired by this run: gone from the site, sold, or URL changed. */
+  removed_listings?: number | null;
+  /** Pages ignored because the source marks them sold/rented. */
+  skipped_sold?: number | null;
+  /** True when a safety limit stopped the automatic removal of missing listings. */
+  removal_blocked?: boolean | null;
 }

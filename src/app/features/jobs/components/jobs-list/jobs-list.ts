@@ -7,12 +7,13 @@ import { JobsService } from '../../../../core/services/jobs';
 import { StatusBadge } from "../../../../shared/components/status-badge/status-badge";
 import { ContextMenu } from "../../../../shared/components/context-menu/context-menu";
 import { FormatDatePipe } from "../../../../shared/pipes/format-date-pipe";
+import { RunChangesComponent } from '../run-changes/run-changes';
 
 const TERMINAL_STATUSES = new Set(['completed', 'failed', 'cancelled']);
 
 @Component({
   selector: 'app-jobs-list',
-  imports: [StatusBadge, ContextMenu, FormatDatePipe],
+  imports: [StatusBadge, ContextMenu, FormatDatePipe, RunChangesComponent],
   templateUrl: './jobs-list.html',
   styleUrl: './jobs-list.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
