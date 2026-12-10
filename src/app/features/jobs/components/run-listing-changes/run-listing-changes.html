@@ -1,0 +1,25 @@
+@if (failed()) {
+  <p class="note">Não foi possível carregar os anúncios desta recolha.</p>
+} @else if (items().length > 0) {
+  <h3 class="title">Anúncios que mudaram <span class="count">({{ total() }})</span></h3>
+  <ul class="list">
+    @for (item of items(); track item.id) {
+      <li class="item">
+        <span class="tag tag--{{ item.type }}">{{ item.label }}</span>
+        <div class="body">
+          @if (item.url) {
+            <a class="name" [href]="item.url" target="_blank" rel="noopener noreferrer">{{ item.title }}</a>
+          } @else {
+            <span class="name">{{ item.title }}</span>
+          }
+          @for (line of item.details; track line) {
+            <span class="line">{{ line }}</span>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+  @if (total() > items().length) {
+    <p class="note">A mostrar os {{ items().length }} mais recentes de {{ total() }}.</p>
+  }
+}

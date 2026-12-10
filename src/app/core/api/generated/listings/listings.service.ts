@@ -12,6 +12,7 @@ import { Injectable, inject } from '@angular/core';
 import type {
   ApiResponseDictStrListStr,
   ApiResponseDuplicatesResponse,
+  ApiResponseListListingChangeRead,
   ApiResponseListStr,
   ApiResponseListingDetailRead,
   ApiResponseListingSearchResponse,
@@ -19,6 +20,7 @@ import type {
   ApiResponseNoneType,
   ApiResponseUnionPaginatedResponsePaginatedDetailResponse,
   DetectDuplicatesParams,
+  ListListingChangesParams,
   ListListingsParams,
   ListingCreate,
   ListingStatsParams,
@@ -225,6 +227,46 @@ export class ListingsService {
     );
   }
   /**
+   * Listings that scrapes added, changed, brought back or removed, newest first.
+   * @summary List Listing Changes
+   */
+  listListingChanges<TData = ApiResponseListListingChangeRead>(params?: ListListingChangesParams) {
+    return customFetch<TData>(
+      {
+        url: `/api/v1/listings/changes`,
+        method: 'GET',
+        params: (() => {
+          const requiredNullableParamKeys = new Set<string>([]);
+          const filteredParams: Record<
+            string,
+            string | number | boolean | Array<string | number | boolean>
+          > = {};
+          for (const [key, value] of Object.entries(params ?? {})) {
+            if (Array.isArray(value)) {
+              const filtered = value.filter(
+                (item) =>
+                  item != null &&
+                  (typeof item === 'string' ||
+                    typeof item === 'number' ||
+                    typeof item === 'boolean'),
+              ) as Array<string | number | boolean>;
+              if (filtered.length) {
+                filteredParams[key] = filtered;
+              }
+            } else if (
+              value != null &&
+              (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')
+            ) {
+              filteredParams[key] = value;
+            }
+          }
+          return filteredParams;
+        })(),
+      },
+      this.http,
+    );
+  }
+  /**
    * Get a single listing by ID.
    * @summary Get Listing
    */
@@ -269,6 +311,7 @@ export type ListingVocabulariesClientResult = NonNullable<ApiResponseDictStrList
 export type SelectorListingsClientResult = NonNullable<ApiResponseListingSearchResponse>;
 export type ListingStatsClientResult = NonNullable<ApiResponseListingStats>;
 export type DetectDuplicatesClientResult = NonNullable<ApiResponseDuplicatesResponse>;
+export type ListListingChangesClientResult = NonNullable<ApiResponseListListingChangeRead>;
 export type GetListingClientResult = NonNullable<ApiResponseListingDetailRead>;
 export type UpdateListingClientResult = NonNullable<ApiResponseListingDetailRead>;
 export type DeleteListingClientResult = NonNullable<ApiResponseNoneType>;

@@ -42,6 +42,8 @@
 
     <app-run-changes [progress]="job.progress" />
 
+    <app-run-listing-changes [jobId]="job.id" [status]="job.status" />
+
     <dl class="detail-grid">
       <dt>ID</dt>
       <dd class="mono">{{ job.id }}</dd>

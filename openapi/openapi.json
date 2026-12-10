@@ -1183,6 +1183,183 @@
     }
    }
   },
+  "/api/v1/listings/changes": {
+   "get": {
+    "tags": [
+     "listings"
+    ],
+    "summary": "List Listing Changes",
+    "description": "Listings that scrapes added, changed, brought back or removed, newest first.",
+    "operationId": "list_listing_changes",
+    "security": [
+     {
+      "APIKeyHeader": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "since",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "date-time"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Only changes recorded after this moment (ISO 8601).",
+       "title": "Since"
+      },
+      "description": "Only changes recorded after this moment (ISO 8601)."
+     },
+     {
+      "name": "scrape_job_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Only what one scrape run did.",
+       "title": "Scrape Job Id"
+      },
+      "description": "Only what one scrape run did."
+     },
+     {
+      "name": "listing_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "The history of one listing.",
+       "title": "Listing Id"
+      },
+      "description": "The history of one listing."
+     },
+     {
+      "name": "source_partner",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Source Partner"
+      }
+     },
+     {
+      "name": "change_type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "new",
+          "changed",
+          "reactivated",
+          "removed"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Change Type"
+      }
+     },
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "default": 1,
+       "title": "Page"
+      }
+     },
+     {
+      "name": "page_size",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 50,
+       "title": "Page Size"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ApiResponse_list_ListingChangeRead__"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Authentication required or invalid API key.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ApiResponse"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Resource not found.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ApiResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ApiResponse"
+        }
+       }
+      },
+      "description": "Unprocessable Content"
+     }
+    }
+   }
+  },
   "/api/v1/listings/{listing_id}": {
    "get": {
     "tags": [
@@ -7887,6 +8064,85 @@
     ],
     "title": "ApiResponse[list[JobListRead]]"
    },
+   "ApiResponse_list_ListingChangeRead__": {
+    "properties": {
+     "success": {
+      "type": "boolean",
+      "title": "Success",
+      "description": "Whether the request succeeded."
+     },
+     "data": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/ListingChangeRead"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Data",
+      "description": "Response payload; present when success=True."
+     },
+     "meta": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Meta"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Pagination metadata for list responses."
+     },
+     "message": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Message",
+      "description": "Optional human-readable message."
+     },
+     "errors": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/ErrorDetail"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Errors",
+      "description": "Error details; present when success=False."
+     },
+     "trace_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Trace Id",
+      "description": "Correlation ID for distributed tracing."
+     }
+    },
+    "type": "object",
+    "required": [
+     "success"
+    ],
+    "title": "ApiResponse[list[ListingChangeRead]]"
+   },
    "ApiResponse_list_SiteConfigRead__": {
     "properties": {
      "success": {
@@ -9254,6 +9510,124 @@
     "type": "object",
     "title": "JobUrlState",
     "description": "URL discovery state for a scrape job."
+   },
+   "ListingChangeRead": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "listing_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Listing Id"
+     },
+     "scrape_job_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Scrape Job Id"
+     },
+     "source_partner": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Partner"
+     },
+     "change_type": {
+      "type": "string",
+      "enum": [
+       "new",
+       "changed",
+       "reactivated",
+       "removed"
+      ],
+      "title": "Change Type"
+     },
+     "changes": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Changes",
+      "description": "For \"changed\"/\"reactivated\": field -> {\"old\", \"new\"} ({} for long text; \"media\" -> {\"added\", \"removed\"}). For \"removed\": {\"reason\": \"missing\" | \"gone\" | \"sold\" | \"url_changed\"}."
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Title"
+     },
+     "source_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Url"
+     },
+     "price_amount": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Price Amount"
+     },
+     "price_currency": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Price Currency"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "listing_id",
+     "change_type",
+     "created_at"
+    ],
+    "title": "ListingChangeRead",
+    "description": "One thing a scrape did to one listing, with enough of the listing to recognise it."
    },
    "ListingCreate": {
     "properties": {
