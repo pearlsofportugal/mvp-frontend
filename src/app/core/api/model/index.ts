@@ -7,7 +7,12 @@
  */
 
 export * from './address';
+export * from './aiUsageDay';
+export * from './aiUsageLimits';
+export * from './aiUsageSummary';
+export * from './aiUsageSummaryByOperation';
 export * from './apiResponse';
+export * from './apiResponseAiUsageSummary';
 export * from './apiResponseBulkJobAccepted';
 export * from './apiResponseBulkJobStatus';
 export * from './apiResponseDictStrListStr';
@@ -52,6 +57,7 @@ export * from './enrichmentSourceStats';
 export * from './enrichmentStats';
 export * from './enrichmentStatsBySource';
 export * from './enrichmentStatsParams';
+export * from './enrichmentUsageParams';
 export * from './errorDetail';
 export * from './exportCsvParams';
 export * from './exportExcelParams';

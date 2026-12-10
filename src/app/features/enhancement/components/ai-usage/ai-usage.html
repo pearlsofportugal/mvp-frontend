@@ -1,0 +1,93 @@
+@if (usage().budget_reached) {
+  <p class="budget-alert" role="alert">
+    <span aria-hidden="true">⛔</span>
+    Limite diário atingido: a IA não faz mais chamadas até às {{ resetTime() }}.
+  </p>
+}
+
+@for (meter of meters(); track meter.label) {
+  <div class="meter" [class.meter--near]="meter.state === 'near'" [class.meter--reached]="meter.state === 'reached'">
+    <div class="meter-head">
+      <span class="meter-label">{{ meter.label }}</span>
+      <span class="meter-value"><strong>{{ meter.usedText }}</strong> de {{ meter.limitText }}</span>
+    </div>
+    <div
+      class="meter-track"
+      role="meter"
+      aria-valuemin="0"
+      [attr.aria-label]="meter.label"
+      [attr.aria-valuemax]="meter.limit"
+      [attr.aria-valuenow]="meter.used"
+    >
+      <div class="meter-fill" [style.width.%]="meter.percent"></div>
+    </div>
+    @if (meter.state === 'near') {
+      <span class="meter-note"><span aria-hidden="true">⚠</span> Perto do limite</span>
+    } @else if (meter.state === 'reached') {
+      <span class="meter-note"><span aria-hidden="true">⛔</span> Limite atingido</span>
+    }
+  </div>
+}
+
+<div class="tiles">
+  @if (!usage().limits.calls) {
+    <div class="tile">
+      <span class="tile-label">Chamadas hoje</span>
+      <span class="tile-value">{{ number(usage().calls) }}</span>
+      <span class="tile-detail">Sem limite diário</span>
+    </div>
+  }
+  <div class="tile" data-test="tokens">
+    <span class="tile-label">Tokens hoje</span>
+    <span class="tile-value">{{ number(usage().tokens) }}</span>
+    <span class="tile-detail">
+      Entrada {{ number(tokenSplit().prompt) }} · Resposta {{ number(tokenSplit().answer) }} · Raciocínio
+      {{ number(tokenSplit().thinking) }}
+    </span>
+  </div>
+  <div class="tile" data-test="cost">
+    <span class="tile-label">Custo estimado hoje</span>
+    @if (usage().prices_configured) {
+      <span class="tile-value">{{ money(usage().cost_eur ?? 0) }}</span>
+    } @else {
+      <span class="tile-value tile-value--empty">—</span>
+      <span class="tile-detail">Preços do modelo por definir no backend</span>
+    }
+  </div>
+  <div class="tile" data-test="errors">
+    <span class="tile-label">Erros hoje</span>
+    <span class="tile-value" [class.tile-value--bad]="errorsToday() > 0">{{ number(errorsToday()) }}</span>
+  </div>
+</div>
+
+<div class="table-wrap">
+  <table class="history">
+    <caption>Últimos 7 dias (os dias contam em UTC)</caption>
+    <thead>
+      <tr>
+        <th scope="col">Dia</th>
+        <th scope="col">Chamadas</th>
+        <th scope="col">Tokens</th>
+        <th scope="col">Raciocínio</th>
+        <th scope="col">Erros</th>
+        @if (usage().prices_configured) {
+          <th scope="col">Custo</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (day of days(); track day.date) {
+        <tr [class.history-row--idle]="day.calls === 0">
+          <th scope="row">{{ day.label }}</th>
+          <td>{{ number(day.calls) }}</td>
+          <td>{{ number(day.tokens) }}</td>
+          <td>{{ number(day.thinking) }}</td>
+          <td [class.history-cell--bad]="day.errors > 0">{{ number(day.errors) }}</td>
+          @if (usage().prices_configured) {
+            <td>{{ day.cost === null ? '—' : money(day.cost) }}</td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
