@@ -27,13 +27,14 @@ import type { JobRead } from '../../../../core/api/model';
 import { JobsService } from '../../../../core/services/jobs';
 import type { JobStreamEvent } from '../../../../core/models/job-stream.model';
 import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
+import { RunChangesComponent } from '../run-changes/run-changes';
 import { Subscription } from 'rxjs';
 
 const TERMINAL_STATUSES = new Set(['completed', 'failed', 'cancelled']);
 
 @Component({
   selector: 'app-job-detail',
-  imports: [DatePipe, StatusBadge],
+  imports: [DatePipe, StatusBadge, RunChangesComponent],
   templateUrl: './job-detail.html',
   styleUrl: './job-detail.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

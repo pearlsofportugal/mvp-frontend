@@ -8913,6 +8913,97 @@
       "title": "Errors",
       "description": "Number of errors encountered.",
       "default": 0
+     },
+     "warnings": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Warnings",
+      "description": "Listing pages that could not be fetched or had no data.",
+      "default": 0
+     },
+     "new_listings": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "New Listings",
+      "description": "Listings seen for the first time.",
+      "default": 0
+     },
+     "changed_listings": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Changed Listings",
+      "description": "Stored listings whose content changed."
+     },
+     "unchanged_listings": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unchanged Listings",
+      "description": "Stored listings found exactly as they were."
+     },
+     "reactivated_listings": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reactivated Listings",
+      "description": "Removed listings that came back."
+     },
+     "removed_listings": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Removed Listings",
+      "description": "Listings retired by this run: gone from the site, sold, or URL changed."
+     },
+     "skipped_sold": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Skipped Sold",
+      "description": "Pages ignored because the source marks them sold/rented."
+     },
+     "removal_blocked": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Removal Blocked",
+      "description": "True when a safety limit stopped the automatic removal of missing listings."
      }
     },
     "type": "object",
