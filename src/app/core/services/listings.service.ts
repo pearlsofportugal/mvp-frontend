@@ -3,8 +3,10 @@ import { map, Observable } from 'rxjs';
 import { RealEstateFilters } from '../models/listing.model';
 import { ListingsService as GeneratedListingsService } from '../api/generated/listings/listings.service';
 import type {
+  ListingChangeRead,
   ListingDetailRead,
   ListingListRead,
+  ListListingChangesParams,
   ListingStats,
   ListingSearchItem,
   ListingUpdate,
@@ -28,6 +30,13 @@ export class RealEstateService {
     return this.api.listListings(this.normalizeFilters(filters)).pipe(
       map((r) => ({ items: (r.data?.items ?? []) as ListingListRead[], meta: r.meta! })),
     );
+  }
+
+  /** O que as recolhas acrescentaram, alteraram ou retiraram, do mais recente para o mais antigo. */
+  getChanges(params: ListListingChangesParams): Observable<{ items: ListingChangeRead[]; total: number }> {
+    return this.api
+      .listListingChanges(params)
+      .pipe(map((r) => ({ items: r.data ?? [], total: r.meta?.total ?? 0 })));
   }
 
   getListingById(id: string): Observable<ListingDetailRead> {
