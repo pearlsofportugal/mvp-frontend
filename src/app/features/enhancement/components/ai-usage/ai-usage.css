@@ -1,0 +1,170 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.budget-alert {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--red);
+  border-radius: var(--radius-md);
+  background: var(--red-light);
+  color: var(--text);
+  font-size: 0.82rem;
+}
+
+/* ── METER ───────────────────────────────────────────────────── */
+.meter {
+  --meter-fill: var(--accent);
+  --meter-track: var(--accent-light);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.meter--near {
+  --meter-fill: var(--yellow);
+  --meter-track: var(--yellow-light);
+}
+
+.meter--reached {
+  --meter-fill: var(--red);
+  --meter-track: var(--red-light);
+}
+
+.meter-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+}
+
+.meter-value strong {
+  color: var(--text);
+  font-size: 0.95rem;
+}
+
+.meter-track {
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--meter-track);
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--meter-fill);
+}
+
+.meter-note {
+  font-size: 0.72rem;
+  color: var(--text);
+}
+
+/* ── TILES ───────────────────────────────────────────────────── */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.625rem;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface2);
+}
+
+.tile-label {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+.tile-value {
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.tile-value--empty {
+  color: var(--text-muted);
+}
+
+.tile-value--bad {
+  color: var(--red);
+}
+
+.tile-detail {
+  font-size: 0.68rem;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+
+/* ── HISTORY TABLE ───────────────────────────────────────────── */
+.table-wrap {
+  overflow-x: auto;
+}
+
+.history {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.history caption {
+  text-align: left;
+  padding-bottom: 0.5rem;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+.history th,
+.history td {
+  padding: 0.45rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.history thead th {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.history th:first-child {
+  text-align: left;
+}
+
+/* o dia é cabeçalho da linha, sem o aspeto de cabeçalho de coluna que o `th` global lhe dá */
+.history tbody th {
+  background: transparent;
+  color: var(--text);
+  font-size: inherit;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.history tbody tr.history-row--idle > * {
+  color: var(--text-muted);
+}
+
+.history .history-cell--bad {
+  color: var(--red);
+  font-weight: 600;
+}

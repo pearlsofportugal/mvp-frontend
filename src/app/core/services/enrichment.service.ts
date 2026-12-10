@@ -3,6 +3,7 @@ import { Observable, Subject, map } from 'rxjs';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { EnrichmentService as GeneratedEnrichmentService } from '../api/generated/enrichment/enrichment.service';
 import type {
+  AiUsageSummary,
   BulkEnrichmentRequest,
   BulkJobAccepted,
   BulkJobStatus,
@@ -24,6 +25,11 @@ export class EnrichmentService {
     return this.api
       .enrichmentStats(sourcePartner ? { source_partner: sourcePartner } : undefined)
       .pipe(map((r) => r.data!));
+  }
+
+  /** Consumo de IA de hoje face aos limites diários, com o histórico dos últimos dias. */
+  getUsage(days = 7): Observable<AiUsageSummary> {
+    return this.api.enrichmentUsage({ days }).pipe(map((r) => r.data!));
   }
 
   /** Submit bulk enrichment job — returns immediately with job_id (HTTP 202). */

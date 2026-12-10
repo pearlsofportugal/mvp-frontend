@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 
+import { AiUsageComponent } from './components/ai-usage/ai-usage';
 import { EnrichmentFormComponent } from './components/enrichment-form/enrichment-form';
 import { EnrichmentStatsComponent } from './components/enrichment-stats/enrichment-stats';
 import { TranslationPanelComponent } from './components/translation-panel/translation-panel';
@@ -9,7 +10,7 @@ import { EnrichmentResult, EnrichmentStats } from '../../core/models/enrichment.
 import { DecimalPipe } from '@angular/common';
 import { Spinner } from '../../shared/components/spinner/spinner';
 import { ListingSelectorComponent } from '../../shared/components/listing-selector/listing-selector';
-import type { ListingSearchItem } from '../../core/api/model';
+import type { AiUsageSummary, ListingSearchItem } from '../../core/api/model';
 import { safeValue } from '../../core/utils/resource.util';
 
 type Tab = 'enrich' | 'stats';
@@ -17,6 +18,7 @@ type Tab = 'enrich' | 'stats';
 @Component({
   selector: 'app-enrichment',
   imports: [
+    AiUsageComponent,
     EnrichmentFormComponent,
     EnrichmentStatsComponent,
     TranslationPanelComponent,
@@ -55,6 +57,25 @@ export class EnhancementComponent {
     if (this.statsLoading()) return 'loading';
     if (this.statsError()) return 'error';
     if (this.stats()) return 'data';
+    return 'empty';
+  });
+
+  readonly usageResource = rxResource<AiUsageSummary, number>({
+    params: () => this.statsRefreshTick(),
+    stream: () => this.enrichmentService.getUsage(),
+  });
+
+  protected readonly usage = computed(() => safeValue(this.usageResource) ?? null);
+  protected readonly usageError = computed<string | null>(() => {
+    const err = this.usageResource.error();
+    if (!err) return null;
+    return err instanceof Error ? err.message : 'Erro ao carregar o consumo de IA';
+  });
+
+  readonly usageViewState = computed(() => {
+    if (this.usageResource.isLoading()) return 'loading';
+    if (this.usageError()) return 'error';
+    if (this.usage()) return 'data';
     return 'empty';
   });
 

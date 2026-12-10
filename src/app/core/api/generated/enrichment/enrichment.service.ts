@@ -10,12 +10,14 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 
 import type {
+  ApiResponseAiUsageSummary,
   ApiResponseBulkJobAccepted,
   ApiResponseBulkJobStatus,
   ApiResponseEnrichmentStats,
   ApiResponseListingTranslationResponse,
   BulkEnrichmentRequest,
   EnrichmentStatsParams,
+  EnrichmentUsageParams,
   ListingTranslationRequest,
 } from '../../model';
 
@@ -32,6 +34,46 @@ export class EnrichmentService {
     return customFetch<TData>(
       {
         url: `/api/v1/enrichment/ai/stats`,
+        method: 'GET',
+        params: (() => {
+          const requiredNullableParamKeys = new Set<string>([]);
+          const filteredParams: Record<
+            string,
+            string | number | boolean | Array<string | number | boolean>
+          > = {};
+          for (const [key, value] of Object.entries(params ?? {})) {
+            if (Array.isArray(value)) {
+              const filtered = value.filter(
+                (item) =>
+                  item != null &&
+                  (typeof item === 'string' ||
+                    typeof item === 'number' ||
+                    typeof item === 'boolean'),
+              ) as Array<string | number | boolean>;
+              if (filtered.length) {
+                filteredParams[key] = filtered;
+              }
+            } else if (
+              value != null &&
+              (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean')
+            ) {
+              filteredParams[key] = value;
+            }
+          }
+          return filteredParams;
+        })(),
+      },
+      this.http,
+    );
+  }
+  /**
+   * Today's AI usage against the daily limits, plus a per-day history.
+   * @summary Enrichment Usage
+   */
+  enrichmentUsage<TData = ApiResponseAiUsageSummary>(params?: EnrichmentUsageParams) {
+    return customFetch<TData>(
+      {
+        url: `/api/v1/enrichment/ai/usage`,
         method: 'GET',
         params: (() => {
           const requiredNullableParamKeys = new Set<string>([]);

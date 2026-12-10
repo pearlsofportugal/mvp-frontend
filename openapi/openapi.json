@@ -2951,6 +2951,79 @@
     }
    }
   },
+  "/api/v1/enrichment/ai/usage": {
+   "get": {
+    "tags": [
+     "enrichment"
+    ],
+    "summary": "Enrichment Usage",
+    "description": "Today's AI usage against the daily limits, plus a per-day history.",
+    "operationId": "enrichment_usage",
+    "security": [
+     {
+      "APIKeyHeader": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 90,
+       "minimum": 1,
+       "description": "Days of history to include (UTC days, today included).",
+       "default": 7,
+       "title": "Days"
+      },
+      "description": "Days of history to include (UTC days, today included)."
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ApiResponse_AiUsageSummary_"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Authentication required or invalid API key.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ApiResponse"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Resource not found.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ApiResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ApiResponse"
+        }
+       }
+      },
+      "description": "Unprocessable Content"
+     }
+    }
+   }
+  },
   "/api/v1/enrichment/ai/bulk": {
    "post": {
     "tags": [
@@ -5667,6 +5740,194 @@
     "title": "Address",
     "description": "Structured property address."
    },
+   "AiUsageDay": {
+    "properties": {
+     "date": {
+      "type": "string",
+      "title": "Date",
+      "description": "UTC date, YYYY-MM-DD."
+     },
+     "calls": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Calls",
+      "description": "API attempts made that day (retries included)."
+     },
+     "tokens": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Tokens"
+     },
+     "cost_eur": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cost Eur",
+      "description": "None until model prices are configured."
+     },
+     "errors": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Errors",
+      "description": "Logged calls that ended in an error."
+     },
+     "prompt_tokens": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Prompt Tokens",
+      "default": 0
+     },
+     "thinking_tokens": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Thinking Tokens",
+      "description": "Share of the day's output tokens spent thinking.",
+      "default": 0
+     }
+    },
+    "type": "object",
+    "required": [
+     "date",
+     "calls",
+     "tokens",
+     "errors"
+    ],
+    "title": "AiUsageDay"
+   },
+   "AiUsageLimits": {
+    "properties": {
+     "calls": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Calls",
+      "description": "Daily call limit; None = no limit."
+     },
+     "tokens": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tokens"
+     },
+     "cost_eur": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cost Eur"
+     }
+    },
+    "type": "object",
+    "title": "AiUsageLimits"
+   },
+   "AiUsageSummary": {
+    "properties": {
+     "date": {
+      "type": "string",
+      "title": "Date",
+      "description": "Today (UTC)."
+     },
+     "calls": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Calls"
+     },
+     "tokens": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Tokens"
+     },
+     "prompt_tokens": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Prompt Tokens",
+      "description": "Input tokens today.",
+      "default": 0
+     },
+     "thinking_tokens": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Thinking Tokens",
+      "description": "Thinking tokens today (billed as output).",
+      "default": 0
+     },
+     "cost_eur": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cost Eur"
+     },
+     "limits": {
+      "$ref": "#/components/schemas/AiUsageLimits"
+     },
+     "budget_reached": {
+      "type": "boolean",
+      "title": "Budget Reached",
+      "description": "True once a limit stops new AI calls until resets_at."
+     },
+     "resets_at": {
+      "type": "string",
+      "title": "Resets At",
+      "description": "When the daily counters restart (00:00 UTC), ISO 8601."
+     },
+     "prices_configured": {
+      "type": "boolean",
+      "title": "Prices Configured",
+      "description": "False means cost_eur and the cost limit are inactive."
+     },
+     "by_operation": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "By Operation",
+      "description": "Today's calls per operation."
+     },
+     "history": {
+      "items": {
+       "$ref": "#/components/schemas/AiUsageDay"
+      },
+      "type": "array",
+      "title": "History"
+     }
+    },
+    "type": "object",
+    "required": [
+     "date",
+     "calls",
+     "tokens",
+     "limits",
+     "budget_reached",
+     "resets_at",
+     "prices_configured"
+    ],
+    "title": "AiUsageSummary",
+    "description": "Today's AI usage against the daily limits, with a per-day history."
+   },
    "ApiResponse": {
     "properties": {
      "success": {
@@ -5741,6 +6002,81 @@
     ],
     "title": "ApiResponse",
     "description": "Uniform API envelope for all responses.\n\nEvery endpoint returns this shape so the frontend can rely on a single\ndiscriminated union: ``success=True`` \u2192 read ``data``,\n``success=False`` \u2192 read ``errors``."
+   },
+   "ApiResponse_AiUsageSummary_": {
+    "properties": {
+     "success": {
+      "type": "boolean",
+      "title": "Success",
+      "description": "Whether the request succeeded."
+     },
+     "data": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AiUsageSummary"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Response payload; present when success=True."
+     },
+     "meta": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Meta"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Pagination metadata for list responses."
+     },
+     "message": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Message",
+      "description": "Optional human-readable message."
+     },
+     "errors": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/ErrorDetail"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Errors",
+      "description": "Error details; present when success=False."
+     },
+     "trace_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Trace Id",
+      "description": "Correlation ID for distributed tracing."
+     }
+    },
+    "type": "object",
+    "required": [
+     "success"
+    ],
+    "title": "ApiResponse[AiUsageSummary]"
    },
    "ApiResponse_BulkJobAccepted_": {
     "properties": {
